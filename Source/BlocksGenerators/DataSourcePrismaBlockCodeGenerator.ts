@@ -1,20 +1,27 @@
-import type PrismaSchemaGenerator from "../PrismaSchemaGenerator";
+import PrismaSchemaGenerator from "../PrismaSchemaGenerator";
 import { isNotUndefined } from "@yamato-daiwa/es-extensions";
 
 
-export default abstract class DataSourceBlockGenerator {
+export default abstract class DataSourcePrismaBlockCodeGenerator {
 
-  public static generateForCounterintuitiveNativeAPI(
+  public static generateCodeLines(
+    prismaConfiguration: PrismaSchemaGenerator.Configuration.Prisma
+  ): Array<string> {
+    return prismaConfiguration.API_Type === PrismaSchemaGenerator.Configuration.Prisma.API_Types.counterintuitiveNative ?
+        DataSourcePrismaBlockCodeGenerator.generateForCounterintuitiveNativeAPI(prismaConfiguration.datasource) :
+        DataSourcePrismaBlockCodeGenerator.generateForCounterintuitiveObviousAPI(prismaConfiguration.datasource);
+  }
+
+  private static generateForCounterintuitiveNativeAPI(
     {
       name,
       provider,
       relationMode,
       schemas = [],
       extensions = []
-    }: PrismaSchemaGenerator.PrismaConfiguration.CounterintuitiveNativeAPI.DataSource
-  ): string {
-
-
+    }:
+        PrismaSchemaGenerator.Configuration.Prisma.CounterintuitiveNativeAPI.DataSource
+  ): Array<string> {
     return [
 
       `datasource ${ name ?? "db" } {`,
@@ -35,22 +42,19 @@ export default abstract class DataSourceBlockGenerator {
 
       "}"
 
-    ].
-
-        join("\n");
-
+    ];
   }
 
-  public static generateForCounterintuitiveObviousAPI(
+  private static generateForCounterintuitiveObviousAPI(
     {
       name,
       provider,
       referentialIntegrityEnforcedBy,
       databaseSchemas = [],
       postgreSQL_Extensions = []
-    }: PrismaSchemaGenerator.PrismaConfiguration.ObviousAPI.DataSource
-  ): string {
-
+    }:
+        PrismaSchemaGenerator.Configuration.Prisma.ObviousAPI.DataSource
+  ): Array<string> {
     return [
 
       `datasource ${ name ?? "db" } {`,
@@ -61,7 +65,7 @@ export default abstract class DataSourceBlockGenerator {
           [ `  relationMode = ${ referentialIntegrityEnforcedBy }` ] :
           [],
 
-      databaseSchemas.length > 0 ?
+      ...databaseSchemas.length > 0 ?
           [ `  schemas = [ ${ databaseSchemas.map((databaseSchema: string): string => `"${ databaseSchema }"`).join(", ") }` ] :
           [],
 
@@ -77,10 +81,7 @@ export default abstract class DataSourceBlockGenerator {
 
       "}"
 
-    ].
-
-        join("\n");
-
+    ];
   }
 
 }

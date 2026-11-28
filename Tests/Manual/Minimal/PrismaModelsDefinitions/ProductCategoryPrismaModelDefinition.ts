@@ -6,7 +6,7 @@ import Product from "../BusinessRules/Product";
 import PrismaSchemaGenerator from "../../../../Source";
 
 
-const productCategoryPrismaModelDefinition: PrismaSchemaGenerator.ModelDefinition = {
+const productCategoryPrismaModelDefinition: PrismaSchemaGenerator.ModelSpecification = {
   modelName: ProductCategory.NAME,
   tableName: "product_categories",
   propertiesDefinitions: [

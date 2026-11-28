@@ -1,9 +1,10 @@
 # Yamato Daiwa Prisma Schema Generator
 
-Generates the **prisma.schema** based on a script intended to be executed by [ts-node](https://typestrong.org/ts-node/) or
-  [tsx](https://tsx.is/).
+Generates the **prisma.schema** file based on a script intended to be executed by [ts-node](https://typestrong.org/ts-node/) or
+  [tsx](https://tsx.is/), or like.
 Designed for the projects obeys to **Clean Architecture** principles one of which forbids the defining of the
-**business rules** using the frameworks.
+  **business rules** using the frameworks and/or libraries for working with databases what Prisma is 
+  [suggesting](https://www.prisma.io/docs/orm/v6/overview/introduction/data-modeling#data-modeling-with-prisma-orm).
 
 
 ## Installation
@@ -28,7 +29,7 @@ For the `@yamato-daiwa/prisma-schema-generator` of version **0.5.0** or any patc
   <dd>22.0.0</dd>
 
   <dt>Supported Prisma Versions Range</dt>
-  <dd> >=7.0.0 <=8.0.0</dd>
+  <dd> >=7.0.0 <8.0.0</dd>
 
 </dl>
 
@@ -38,7 +39,7 @@ For the `@yamato-daiwa/prisma-schema-generator` of version **0.5.0** or any patc
 **Prisma** [suggests](https://www.prisma.io/docs/orm/overview/introduction/data-modeling#data-modeling-with-prisma-orm)
   to use **prisma.schema** file as business rules definition method.
 Although it has not been declared directly, de facto using just the **Prisma** you need
-  either defined you business rules inside **prisma.schema** or additionally
+  either define you business rules inside **prisma.schema** or additionally
   [model the data on application level](https://www.prisma.io/docs/orm/overview/introduction/data-modeling#data-modeling-on-the-application-level)
   what it rarely practiced because it is the dual management impacting the application maintainability.
 
@@ -51,7 +52,7 @@ However, the defining of business rules in **prisma.schema** is the gross violat
 > — Robert C. Martin, **Clean Architecture**,
 > Pearson Education, ISBN-10: 0-13-449416-4, Published in 2018.
 
-The database layer mentioned above is the _outermost_ layer of the **Clean Architecture** while the **entities** 
+The **database layer** mentioned above is the _outermost_ layer of the **Clean Architecture** while the **entities** 
   (**enterprise business rules**) are the _innermost_ layer:
 
 <figure>
@@ -85,10 +86,10 @@ In general terms, the **@yamato-daiwa/prisma-schema-generator** has been designe
 
 
 ## Example
-### Step 1: Define the Business Rules
+### [ Step 1 ] Define the Business Rules
 
 There is no standards how to define the business rules.
-The author of **@yamato-daiwa/prisma-schema-generator** doing it as shown below.
+The developer of **@yamato-daiwa/prisma-schema-generator** doing it as shown below.
 To make the example enough, three entities has been provided.
 
 #### Sample Entity 1
@@ -269,7 +270,7 @@ export default Product;
 ```
 
 
-### Step 2 Define the Prisma Models Definition
+### [ Step 2 ] Create the Prisma Models Definition
 
 Defining the prisma models, refer to business rules as much as possible.
 
@@ -415,7 +416,7 @@ const productPrismaModelDefinition: PrismaSchemaGenerator.ModelDefinition = {
 ```
 
 
-### Step 3 Create and Run the Script
+### [ Step 3 ] Create and Run the Script
 
 ```typescript
 /* ─── Data ───────────────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -521,31 +522,275 @@ Above command does not need the established connection with the database.
 
 
 ## API
-### `PrismaSchemaGenerator` Class / Namespace
+### `PrismaSchemaGenerator` Class
 
-Has only one public member, the static `generate` method.
-
-
-#### `generate` Static Method
+Has only one public member, the static `generate` method:
 
 ```
 (
-  options: 
+  configuration: 
       {
-        generatorProvider: string;
-        clientOutputPathRelativeToSchemaFile?: string;
-        targetOperatingSystems?: ReadonlyArray<string>;
-        datasourceProvider: PrismaSchemaGenerator.SupportedDatabaseProviders;
-        modelsDefinitions: ReadonlyArray<PrismaSchemaGenerator.ModelDefinition>;
-        outputDirectoryAbsolutePath: string;
-        outputFileName?: string;
-        onSucceededEventHandler?: () => void;
-        onFailedEventHandler?: (error: unknown) => void;
+        prisma: Configuration.Prisma;
+        output?: Configuration.Output;
+        modelsSpecification: ReadonlyArray<ModelSpecification>;
+        callbacks?: Configuration.Callbacks;
       }
-) => Promise<void>
+) => void
 ```
 
-Generates the **prisma.schema** file according the specified options.
+Generates the **prisma.schema** file according the configuration specified via single parameter.
+
+
+#### Configuration
+##### `prisma` Group
+
+Specified the prisma-specific settings, mainly corresponding to 
+  [datasource](https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#datasource) block and
+  [generator](https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#generator) block.
+
+There are 2 kinds of API for this group:
+
+<dl>
+
+  <dt>Counterintuitive Native API</dt>
+  <dd>
+    Close to native API used in Prisma schema file.
+    Most properties has short name, but their meaning may be not obvious thus required the memorization and the 
+      checking of the documentation each time when forgot what specific property means.
+    Select this is you want make yourself and your team memorize the Prisma API and frequently check the Prisma reference.
+  </dd>
+
+  <dt>Obvious API</dt>
+  <dd>
+    Development such as be obvious during the realindg of code wihtout reading of the documentation.
+    For instance, the <code>output</code> property of counterintuitive native API has
+      <code>assetsDirectoryOutputPathRelativeToPrismaSchemaFile</code> in obvious API.
+    Select this if you want to read the code and understand what exatcly being setup wihtout documentation. 
+    If you are condidering some property name from this API as not meaningful, or confusing, feel free to
+      <a href="https://github.com/TokugawaTakeshi/Prisma-Schema-Generator/issues">open an issue</a> with the title like
+      "Property NNN for Obvious API is not obvious / matching with actual meaning".
+  </dd>
+
+</dl>
+
+```typescript
+PrismaSchemaGenerator.generate({
+  
+  prisma: {
+    
+    API_Type: 
+        PrismaSchemaGenerator.Configuration.Prisma.API_Types.obvious,
+        /* or */
+        // PrismaSchemaGenerator.Configuration.Prisma.API_Types.counterintuitiveNative
+    
+    // ...
+    
+  },
+  
+  // ...
+  
+});
+```
+
+###### Counterintuitive Native API
+
+In **Counterintuitive Native API** case, it is required to specify the `datasource` and `generators` properties.
+
+> [!WARNING]
+> Here we instantly facing with ambiguity of native API.
+> If from "PrismaSchemaGenerator" it is obvious that it is the generator of Prisma schema, in `generator clinet {` it is
+>   unclear generator of what.
+> According the [official documentation](https://www.prisma.io/docs/orm/v7/prisma-schema/overview/generators),
+>   "Generators in your Prisma schema specify what assets are generated when the `prisma generate` command is invoked",
+>   so using the counterintuitive native API make sure that you are distinguishing the following ones:
+>
+> + **PrismaSchemaGenerator**, the main TypeScript class provided by this package "@yamato-daiwa/prisma-schema-generator"
+> + **"Prisma assets" generator** which generating the project-specific prisma code (or maybe something else for custom 
+> +    generators case)
+> + **GeneratorPrismaBlockCodeGenerator**, the class which you will need to define the custom **"Prisma assets" generator**.
+>  
+> Sorry for the tautology, but we must not concede the "generator" term to Prisma. 
+
+
+In *minimal* case, it will be (on MySQL example): 
+
+
+```typescript
+PrismaSchemaGenerator.generate({
+  
+  prisma: {
+    
+    API_Type: PrismaSchemaGenerator.Configuration.Prisma.API_Types.counterintuitiveNative,
+    
+    datasource: {
+      provider: PrismaSchemaGenerator.SupportedDatasourceProviders.MySQL
+    },
+    
+    generators: [
+      { provider: PrismaSchemaGenerator.StandardAssetsGenerators.prismaClientJS }
+    ]
+    
+  },
+  
+  // ...
+  
+});
+```
+
+Prisma [allows multiple generators](https://www.prisma.io/docs/orm/v7/prisma-schema/overview/generators) but 
+  [only one datasource](https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference).
+All properties have been unified with prisma API.
+Check the official documentation about these properties.
+
++ [Properties of `datasource` block](https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#datasource)
++ [Properties of `generators` block](https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#generator)
+
+
+The only unique property is `name`.
+It is not the property inside `generator` block — it the identifier between `generator` and `{` tokens.
+Basically is the `client` but when there are the multiple generators, the unique identifiers must be provided:
+
+```typescript
+PrismaSchemaGenerator.generate({
+  
+  prisma: {
+    
+    API_Type: PrismaSchemaGenerator.Configuration.Prisma.API_Types.counterintuitiveNative,
+    
+    datasource: {
+      provider: PrismaSchemaGenerator.SupportedDatasourceProviders.MySQL
+    },
+    
+    generators: [
+      {
+        name: "client"
+        // ... 
+      },
+      {
+        name: "zod",
+        // ...
+      }
+    ]
+    
+  },
+  
+  // ...
+  
+});
+```
+
+> [!WARNING]
+> You can omit the `name` property if and only if you have single standard (non-community) generator.
+
+
+> [!IMPORTANT]
+> Unfortunately for the Nov 2026 it was not much information about this token in official Prisma documentation.
+> Sorry if you have considered this above explanation as incomplete.
+
+
+###### ObviousAPI
+
+The minimal example is very similar with [counterintuitive native API](#counterintuitive-native-api) —
+  the difference between these API are mainly in nested properties.
+In MySQL case, it will be:
+
+```typescript
+PrismaSchemaGenerator.generate({
+  
+  prisma: {
+    
+    API_Type: PrismaSchemaGenerator.Configuration.Prisma.API_Types.obvious,
+    
+    datasource: {
+      provider: PrismaSchemaGenerator.SupportedDatasourceProviders.MySQL
+    },
+    
+    assetsGenerators: [
+      { provider: PrismaSchemaGenerator.StandardAssetsGenerators.prismaClientJS }
+    ]
+    
+  },
+  
+  // ...
+  
+});
+```
+
+Prisma [allows multiple generators](https://www.prisma.io/docs/orm/v7/prisma-schema/overview/generators) but 
+  [only one datasource](https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference).
+In obvious API case, the `datasource` and `assetsGenerators` (which are ambiguously `generators` in counterintuitive 
+  native API) muse be defines as below.
+
+[//]: # (// TODO Complete by AI remain props)
+
+```
+RADME.md lines NNN-NNN.
+Similarly to `datasource.name`, briefly document other properties of `datasource`.
+For each property:
+
++ Mention to which property on native prisma API it corresponding.
++ Provide the URL to related official Prisma documentation. The URL must include the hash, not only refer to specific page. 
+```
+
+<dl>
+
+  <dt><code>datasource</code></dt>
+  <dd>
+    <dl>
+ 
+      <dt>Type</dt>
+      <dd>Object</dd>
+ 
+      <dt>Is Required</dt>
+      <dd>Yes</dd>
+ 
+      <dt>Properties</dt>
+      <dd>
+        <dl>
+ 
+          <dt><code>name</code></dt>
+          <dl>
+ 
+            <dt>Type</dt>
+            <dd>string</dd>
+ 
+            <dt>Is Required</dt>
+            <dd>No</dd>
+ 
+            <dt>Description</dt>
+            <dd>
+              The identifier between <code>datasource</code> and <code>{</code> tokens.
+              According the <a href="https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#remarks">official documentation</a>,
+                "<code>datasource db</code> is convention - however, you can give your data source any name - for example, 
+                <code>datasource mysql</code> or <code>datasource data</code>.
+            </dd>
+ 
+          </dl>
+ 
+          <dt><code>provider</code></dt>
+          <dd></dd>
+          <dt><code>referentialIntegrityEnforcedBy</code><dt>
+          <dd></dd>
+          <dt><code>databaseSchemas</code></dt>
+          <dd></dd>
+          <dt><code>postgreSQL_Extensions</code></dt>
+          <dd></dd>
+        </dl>        
+      </dd>
+    </dl>
+  </dd>
+</dl>
+
+
+[//]: # (todo =================)
+
+
+###### Passing of Custom Generators
+
+To use some community generator, you need to extend `GeneratorPrismaBlockCodeGenerator` and pass the instance of its
+  implementation to `codeGenerator`
+
+On
 
 
 ##### Options

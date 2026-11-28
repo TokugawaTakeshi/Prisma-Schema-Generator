@@ -1,4 +1,8 @@
 /* ━━━ < Imports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+/* ┅┅┅ Prisma Block Codes Generators ┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅ */
+import DataSourcePrismaBlockCodeGenerator from "./BlocksGenerators/DataSourcePrismaBlockCodeGenerator";
+import GeneratorPrismaBlockCodeGenerator from "./BlocksGenerators/GeneratorPrismaBlockCodeGenerator";
+
 /* ┅┅┅ Columns Schemas Generators ┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅ */
 /* ╍╍╍ Integer ╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍ */
 import type IntegerColumnSchemaGenerator from "./ColumnsSchemasGenerators/Integer/IntegerColumnSchemaGenerator";
@@ -78,7 +82,13 @@ class PrismaSchemaGenerator {
 
 
   /* ━━━ Fields ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-  private readonly databaseProvider: PrismaSchemaGenerator.SupportedDatasourceProviders;
+  private readonly configuration:
+      Omit<
+        PrismaSchemaGenerator.Configuration,
+            "output" |
+            "callbacks"
+      >;
+
 
   /* ┅┅┅ Generators ┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅ */
   private readonly integerColumnSchemaGenerator: IntegerColumnSchemaGenerator;
@@ -93,26 +103,11 @@ class PrismaSchemaGenerator {
   /* ━━━ Public Methods ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
   public static generate(
     {
-      generatorProvider,
-      clientOutputPathRelativeToSchemaFile,
-      targetOperatingSystems,
-      datasourceProvider,
-      modelsDefinitions,
-      outputDirectoryAbsolutePath,
-      outputFileName = "schema.prisma",
-      onSucceededEventHandler,
-      onFailedEventHandler
-    }: Readonly<{
-      generatorProvider: string;
-      clientOutputPathRelativeToSchemaFile?: string;
-      targetOperatingSystems?: ReadonlyArray<string>;
-      datasourceProvider: PrismaSchemaGenerator.SupportedDatasourceProviders;
-      modelsDefinitions: ReadonlyArray<PrismaSchemaGenerator.ModelDefinition>;
-      outputDirectoryAbsolutePath: string;
-      outputFileName?: string;
-      onSucceededEventHandler?: () => void;
-      onFailedEventHandler?: (error: unknown) => void;
-    }>
+      callbacks = {},
+      output = {},
+      ...configuration
+    }:
+        PrismaSchemaGenerator.Configuration
   ): void {
 
     let notFormattedYetSchema: string;
@@ -120,13 +115,8 @@ class PrismaSchemaGenerator {
     try {
 
       notFormattedYetSchema =
-          new PrismaSchemaGenerator({ databaseProvider: datasourceProvider }).
-              generateNotFormattedYetSchema({
-                generatorProvider,
-                clientOutputPathRelativeToSchemaFile,
-                binaryTargets: targetOperatingSystems,
-                modelsDefinitions
-              });
+          new PrismaSchemaGenerator(configuration).
+              generateNotFormattedYetSchema();
 
     } catch (error: unknown) {
 
@@ -138,15 +128,26 @@ class PrismaSchemaGenerator {
         caughtError: error
       });
 
-      onFailedEventHandler?.(error);
+      callbacks.onFailed?.(error);
 
       return;
 
     }
 
 
+    let outputDirectoryAbsolutePath: string;
+
+    if (isNonEmptyString(output.directoryAbsolutePath)) {
+      outputDirectoryAbsolutePath = Path.normalize(output.directoryAbsolutePath);
+    } else if (isNonEmptyString(output.directoryPathRelativeToCurrentWorkingDirectory)) {
+      outputDirectoryAbsolutePath = Path.resolve(output.directoryPathRelativeToCurrentWorkingDirectory);
+    } else {
+      outputDirectoryAbsolutePath = process.cwd();
+    }
+
+
     const outputFileAbsolutePath: string =
-        `${ Path.normalize(outputDirectoryAbsolutePath) }${ Path.sep }${ outputFileName }`;
+        `${ outputDirectoryAbsolutePath }${ Path.sep }${ output.fileName ?? "schema.prisma" }`;
 
     try {
 
@@ -166,7 +167,7 @@ class PrismaSchemaGenerator {
         caughtError: error
       });
 
-      onFailedEventHandler?.(error);
+      callbacks.onFailed?.(error);
 
       return;
 
@@ -211,7 +212,7 @@ class PrismaSchemaGenerator {
             caughtError: error
           });
 
-          onFailedEventHandler?.(error);
+          callbacks.onFailed?.(error);
           return;
 
         }
@@ -226,7 +227,7 @@ class PrismaSchemaGenerator {
           description: stringifiedStandardOutput
         });
 
-        onSucceededEventHandler?.();
+        callbacks.onSucceeded?.();
 
       }
     );
@@ -236,16 +237,17 @@ class PrismaSchemaGenerator {
 
   /* ━━━ Constructor ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
   private constructor(
-    {
-      databaseProvider
-    }: Readonly<{
-      databaseProvider: PrismaSchemaGenerator.SupportedDatasourceProviders;
-    }>
+    configuration:
+        Omit<
+          PrismaSchemaGenerator.Configuration,
+              "output" |
+              "callbacks"
+        >
   ) {
 
-    this.databaseProvider = databaseProvider;
+    this.configuration = configuration;
 
-    switch (this.databaseProvider) {
+    switch (this.configuration.prisma.datasource.provider) {
 
       case PrismaSchemaGenerator.SupportedDatasourceProviders.MySQL: {
         this.integerColumnSchemaGenerator = new IntegerColumnSchemaGeneratorForMySQL();
@@ -276,7 +278,10 @@ class PrismaSchemaGenerator {
       {
 
         Logger.throwErrorWithFormattedMessage({
-          errorInstance: new UnsupportedScenarioError(`Provider "${ databaseProvider }" is not supported yet.`),
+          errorInstance:
+              new UnsupportedScenarioError(
+                `Provider "${ this.configuration.prisma.datasource.provider }" is not supported yet.`
+              ),
           title: UnsupportedScenarioError.localization.defaultTitle,
           occurrenceLocation: "PrismaSchemaGenerator.constructor(compoundParameter)"
         });
@@ -289,41 +294,22 @@ class PrismaSchemaGenerator {
 
 
   /* ━━━ Private Methods ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-  private generateNotFormattedYetSchema(
-    {
-      generatorProvider,
-      clientOutputPathRelativeToSchemaFile,
-      binaryTargets = [],
-      modelsDefinitions
-    }: Readonly<{
-      generatorProvider: string;
-      clientOutputPathRelativeToSchemaFile?: string;
-      binaryTargets?: ReadonlyArray<string>;
-      modelsDefinitions: ReadonlyArray<PrismaSchemaGenerator.ModelDefinition>;
-    }>
-  ): string {
+  private generateNotFormattedYetSchema(): string {
 
     /* [ Theory ]
-     * Prisma formatter does not support the formatting of single-line blocks, so the manal like breaking will be required. */
+     * Prisma formatter does not support the formatting of single-line blocks, so the manual like breaking will be required. */
 
     return [
 
-      "generator client {",
-      `  provider = "${ generatorProvider }"`,
-      ...isNonEmptyString(clientOutputPathRelativeToSchemaFile) ?
-          [ `  output = "${ clientOutputPathRelativeToSchemaFile }"` ] :
-          [],
-      ...binaryTargets.length > 0 ?
-          [ `  binaryTargets = [ "${ binaryTargets.join("\", \"") }" ]` ] : [],
-      "}",
+      ...DataSourcePrismaBlockCodeGenerator.generateCodeLines(this.configuration.prisma),
 
-      "datasource db {",
-      `  provider = "${ this.databaseProvider }"`,
-      "}",
+      ...GeneratorPrismaBlockCodeGenerator.generateCodeLines(this.configuration.prisma),
 
-      ...modelsDefinitions.map(this.generateModelSchema.bind(this))
+      ...this.configuration.modelsSpecification.map(this.generateModelSchema.bind(this))
 
-    ].join("\n");
+    ].
+
+        join("\n");
 
   }
 
@@ -334,7 +320,7 @@ class PrismaSchemaGenerator {
       propertiesDefinitions,
       compositeID,
       compoundUniqueConstraint = []
-    }: PrismaSchemaGenerator.ModelDefinition
+    }: PrismaSchemaGenerator.ModelSpecification
   ): string {
     return [
       `model ${ modelName } {`,
@@ -463,125 +449,220 @@ class PrismaSchemaGenerator {
 
 namespace PrismaSchemaGenerator {
 
-  /* ━━━ Prisma Configuration ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-  type PrismaConfiguration = PrismaConfiguration.CounterintuitiveNativeAPI | PrismaConfiguration.ObviousAPI;
+  export type Configuration =
 
-  export namespace PrismaConfiguration {
-
-    /* ┅┅┅ Counterintuitive Native API ┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅ */
-    export type CounterintuitiveNativeAPI =
-
-        Readonly<{
-
-          /**
-           * @description [ Theory ] Multiple data sources are not supported.
-           * @see https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#datasource
-           * */
-          datasource: CounterintuitiveNativeAPI.DataSource;
-
-          /** @see https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#generator */
-          generators: ReadonlyArray<CounterintuitiveNativeAPI.Generator>;
-          // ━━━ TODO ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-          client: CounterintuitiveNativeAPI.Client;
-
-        }>;
-
-    export namespace CounterintuitiveNativeAPI {
-
-      /** @see https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#datasource */
-      export type DataSource =
-
-          Readonly<{
-            name?: string;
-            provider: SupportedDatasourceProviders;
-            relationMode?: ReferentialIntegrityEnforcers;
-            schemas?: ReadonlyArray<string>;
-            extensions?: ReadonlyArray<string>;
-          }>;
-
-      /** @see https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#generator */
-      export type Generator =
-
-          Readonly<{
-            name?: string;
-            provider: string;
-            output?: string;
-            previewFeatures?: ReadonlyArray<string>;
-            engineType?: QueryEngineTypes;
-            binaryTargets?: ReadonlyArray<string>;
-            moduleFormat?: ModulesFormats;
-            // ━━━ TODO ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-          }>;
-
-      /** @see https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#generator */
-      export type Client = Readonly<{
-        provider: string;
-        output: string;
-        previewFeatures?: ReadonlyArray<string>;
-        runtime?: string;
-        moduleFormat?: string;
-        generatedFileExtension?: string;
-        importFileExtension?: string;
-        compilerBuild?: string;
+      Readonly<{
+        prisma: Configuration.Prisma;
+        output?: Configuration.Output;
+        modelsSpecification: ReadonlyArray<ModelSpecification>;
+        callbacks?: Configuration.Callbacks;
       }>;
 
-    }
+  export namespace Configuration {
+
+    /* ━━━ Prisma ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    export type Prisma = Prisma.CounterintuitiveNativeAPI | Prisma.ObviousAPI;
+
+    export namespace Prisma {
+
+      export enum API_Types {
+        counterintuitiveNative = "COUNTERINTUITIVE_NATIVE",
+        obvious = "OBVIOUS"
+      }
 
 
-    /* ┅┅┅ Obvious API ┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅ */
-    export type ObviousAPI = Readonly<{
+      /* ┅┅┅ Counterintuitive Native API ┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅ */
+      export type CounterintuitiveNativeAPI =
 
-      /**
-       * @description [ Theory ] Multiple data sources are not supported.
-       * @see https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#datasource
-       * */
-      datasource: ObviousAPI.DataSource;
-      // ━━━ TODO ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-      generatorProvider: string;
-      clientOutputPathRelativeToSchemaFile: string;
-      previewFeatures?: ReadonlyArray<string>;
-      queryEngine?: string;
-      targetOperatingSystems?: ReadonlyArray<string>;
-      outputModulesFormat?: string;
-    }>;
+          Readonly<{
 
-    export namespace ObviousAPI {
+            API_Type: API_Types.counterintuitiveNative;
 
-      /** @see https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#datasource */
-      export type DataSource = Readonly<{
-        name?: string;
-        provider: SupportedDatasourceProviders;
-        referentialIntegrityEnforcedBy?: ReferentialIntegrityEnforcers;
-        databaseSchemas?: ReadonlyArray<string>;
-        postgreSQL_Extensions?: ReadonlyArray<string>;
-      }>;
+            /**
+             * @description [ Theory ] Multiple data sources are not supported.
+             * @see https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#datasource
+             * */
+            datasource: CounterintuitiveNativeAPI.DataSource;
 
-      export type AssetsGenerator = Readonly<
-        { name?: string; } &
-        (
-          {
-            ID: string;
-            implementationFilePath?: never;
-          } |
-          {
-            ID?: never;
-            implementationFilePath: string;
-          }
-        ) &
-        {
-          assetsDirectoryOutputPath?: string;
-          previewFeatures?: ReadonlyArray<string>;
-          queryEngineType?: QueryEngineTypes;
-          targetRuntimes?: ReadonlyArray<string>;
-          moduleFormat?: ModulesFormats;
-          // ━━━ TODO ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            /** @see https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#generator */
+            generators: ReadonlyArray<CounterintuitiveNativeAPI.Generator>;
+
+          }>;
+
+      export namespace CounterintuitiveNativeAPI {
+
+        /* ╍╍╍ Data Source ╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍ */
+
+        /** @see https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#datasource */
+        export type DataSource =
+
+            Readonly<{
+              name?: string;
+              provider: SupportedDatasourceProviders;
+              relationMode?: ReferentialIntegrityEnforcers;
+              schemas?: ReadonlyArray<string>;
+              extensions?: ReadonlyArray<string>;
+            }>;
+
+
+        /* ╍╍╍ Generator ╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍ */
+        /** @see https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#generator */
+        export type Generator =
+
+            Generator.PrismaClient |
+            Generator.PrismaClientJS |
+            Generator.Custom;
+
+        export namespace Generator {
+
+          /** @see https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#fields-for-prisma-client-provider */
+          export type PrismaClient =
+
+              Readonly<{
+                name?: string;
+                provider: StandardAssetsGenerators.prismaClient;
+                output: string;
+                previewFeatures?: ReadonlyArray<string>;
+                runtime?: TargetRuntimes;
+                moduleFormat?: ModulesFormats;
+                generatedFileExtension?: "ts" | "mts" | "cjs";
+                importFileExtension?: "ts" | "mts" | "cts" | "js" | "mjs" | "cjs";
+                compilerBuild?: "fast" | "small";
+              }>;
+
+          /** @see https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#fields-for-prisma-client-js-provider */
+          export type PrismaClientJS =
+
+              Readonly<{
+                name?: string;
+                provider: StandardAssetsGenerators.prismaClientJS;
+                output?: string;
+                previewFeatures?: ReadonlyArray<string>;
+                engineType?: QueryEngineTypes;
+                binaryTargets?: Array<string>;
+                moduleFormat?: ModulesFormats;
+              }>;
+
+          export type Custom =
+
+              Readonly<{
+                name: string;
+                provider: Exclude<string, StandardAssetsGenerators>;
+                codeGenerator: GeneratorPrismaBlockCodeGenerator;
+              }>;
 
         }
-      >;
+
+      }
+
+
+      /* ┅┅┅ Obvious API ┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅ */
+      export type ObviousAPI =
+
+          Readonly<{
+
+            API_Type: API_Types.obvious;
+
+            /**
+             * @description [ Theory ] Multiple data sources are not supported.
+             * @see https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#datasource
+             * */
+            datasource: ObviousAPI.DataSource;
+
+            assetsGenerators: ReadonlyArray<ObviousAPI.AssetsGenerator>;
+
+          }>;
+
+      export namespace ObviousAPI {
+
+        /** @see https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference#datasource */
+        export type DataSource =
+
+            Readonly<{
+              name?: string;
+              provider: SupportedDatasourceProviders;
+              referentialIntegrityEnforcedBy?: ReferentialIntegrityEnforcers;
+              databaseSchemas?: ReadonlyArray<string>;
+              postgreSQL_Extensions?: ReadonlyArray<string>;
+            }>;
+
+        export type AssetsGenerator =
+
+            AssetsGenerator.PrismaClient |
+            AssetsGenerator.PrismaClientJS |
+            AssetsGenerator.Custom;
+
+        export namespace AssetsGenerator {
+
+          export type PrismaClient =
+
+              Readonly<{
+                provider: StandardAssetsGenerators.prismaClient;
+                assetsDirectoryOutputPathRelativeToPrismaSchemaFile: string;
+                previewFeatures?: ReadonlyArray<string>;
+                targetRuntime?: TargetRuntimes;
+                moduleFormat?: ModulesFormats;
+                nameExtensionForGenerateTypeScriptFiles?: "ts" | "mts" | "cjs";
+                filesNamesExtensionsInImportStatements?: "ts" | "mts" | "cts" | "js" | "mjs" | "cjs";
+                generatingApproach?: PrismaClient.GeneratingApproaches;
+              }>;
+
+          export namespace PrismaClient {
+
+            export enum GeneratingApproaches {
+              fasterBuildingButLargerVolume = "fast",
+              smallerVolumeButSlowerBuilding = "small"
+            }
+
+          }
+
+          export type PrismaClientJS =
+
+              Readonly<{
+                provider: StandardAssetsGenerators.prismaClientJS;
+                assetsDirectoryOutputPathRelativeToPrismaSchemaFile?: string;
+                previewFeatures?: ReadonlyArray<string>;
+                queryEngineType?: QueryEngineTypes;
+                binaryTargets?: Array<string>;
+                moduleFormat?: ModulesFormats;
+              }>;
+
+          export type Custom =
+
+              Readonly<{
+                name: string;
+                provider: Exclude<string, StandardAssetsGenerators>;
+                codeGenerator: GeneratorPrismaBlockCodeGenerator;
+              }>;
+
+        }
+
+      }
 
     }
 
+    export type Callbacks =
+
+        Readonly<{
+          onSucceeded?: () => void;
+          onFailed?: (error: unknown) => void;
+        }>;
+
+
+    export type Output =
+
+        Readonly<{
+          directoryAbsolutePath?: string;
+          directoryPathRelativeToCurrentWorkingDirectory?: string;
+          fileName?: string;
+        }>;
+
+  }
+
+
+  export enum StandardAssetsGenerators {
+    prismaClient = "prisma-client",
+    prismaClientJS = "prisma-client-js"
   }
 
   export enum QueryEngineTypes {
@@ -619,7 +700,7 @@ namespace PrismaSchemaGenerator {
     CockroachDB = "cockroachdb"
   }
 
-  export type ModelDefinition = Readonly<{
+  export type ModelSpecification = Readonly<{
     modelName: string;
     tableName?: string;
     propertiesDefinitions: ReadonlyArray<PropertyDefinition>;

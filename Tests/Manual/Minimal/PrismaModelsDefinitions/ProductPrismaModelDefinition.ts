@@ -1,78 +1,48 @@
 /* ─── Entities ───────────────────────────────────────────────────────────────────────────────────────────────────── */
-import Product from "../BusinessRules/Product";
-import ProductCategory from "../BusinessRules/ProductCategory";
+import User from "../BusinessRules/User";
+
+/* ─── Assets ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+import { IntegerDataTypes } from "fundamental-constants";
 
 /* ─── Framework ──────────────────────────────────────────────────────────────────────────────────────────────────── */
-import PrismaSchemaGenerator from "../../../../Source";
-import { Integer } from "fundamental-constants";
+import type PrismaSchemaGenerator from "../../../../Source";
 
 
-const PRODUCT_CATEGORY_EXTERNAL_KEY_NAME: string = `${ Product.Category.NAME }ID`;
-
-
-const productPrismaModelDefinition: PrismaSchemaGenerator.ModelDefinition = {
-  modelName: Product.NAME,
-  tableName: "products",
+const userPrismaModelDefinition: PrismaSchemaGenerator.ModelSpecification = {
+  modelName: User.NAME,
+  tableName: "users",
   propertiesDefinitions: [
     {
-      propertyName: Product.ID.NAME,
-      columnName: "id",
-      type: Product.ID.TYPE,
+      propertyName: User.EmailAddress.NAME,
+      columnName: "email_address",
+      type: User.EmailAddress.TYPE,
       isPrimaryKey: true,
-      isNullable: !Product.ID.REQUIRED,
-      fixedCharactersCount: Product.ID.FIXED_CHARACTERS_COUNT
+      isNullable: !User.EmailAddress.REQUIRED,
+      maximalCharactersCount: User.EmailAddress.MAXIMAL_CHARACTERS_COUNT
     },
     {
-      propertyName: Product.Title.NAME,
-      columnName: "title",
-      type: Product.Title.TYPE,
-      isNullable: !Product.Title.REQUIRED,
-      maximalCharactersCount: Product.Title.MAXIMAL_CHARACTERS_COUNT
+      propertyName: User.DisplayingName.NAME,
+      columnName: "displaying_name",
+      type: User.DisplayingName.TYPE,
+      isNullable: !User.DisplayingName.REQUIRED,
+      maximalCharactersCount: User.DisplayingName.MAXIMAL_CHARACTERS_COUNT
     },
     {
-      propertyName: Product.Description.NAME,
-      columnName: "description",
-      type: Product.Description.TYPE,
-      isNullable: !Product.Description.REQUIRED,
-      maximalCharactersCount: Product.Description.MAXIMAL_CHARACTERS_COUNT
+      propertyName: "authorityRoleCode",
+      columnName: "authority_role_code",
+      type: IntegerDataTypes.oneByte,
+      isUnsigned: true,
+      isNullable: !User.AuthorityRole.REQUIRED
     },
     {
-      propertyName: Product.Category.NAME,
-      type: PrismaSchemaGenerator.PropertyDefinition.AnotherModel.TYPE,
-      targetModelName: ProductCategory.NAME,
-      isNullable: !Product.Category.REQUIRED,
-      relation: {
-        ownFields: [ PRODUCT_CATEGORY_EXTERNAL_KEY_NAME ],
-        fieldsOnOtherSideOfRelation: [ ProductCategory.ID.NAME ],
-        onUpdate: PrismaSchemaGenerator.ReferentialActions.cascade,
-        onDelete: PrismaSchemaGenerator.ReferentialActions.restrict
-      }
-    },
-    {
-      propertyName: PRODUCT_CATEGORY_EXTERNAL_KEY_NAME,
-      type: Product.ID.TYPE,
-      isForeignKey: true,
-      fixedCharactersCount: ProductCategory.ID.FIXED_CHARACTERS_COUNT,
-      isNullable: !Product.Category.REQUIRED
-    },
-    {
-      propertyName: Product.Price__Dollars__WithoutTax.NAME,
-      columnName: "price__dollars__includingTax",
-      type: Integer,
-      minimalValue: Product.Price__Dollars__WithoutTax.MINIMAL_VALUE,
-      maximalValue: Product.Price__Dollars__WithoutTax.MAXIMAL_VALUE,
-      isNullable: !Product.Price__Dollars__WithoutTax.REQUIRED
-    },
-    {
-      propertyName: Product.QuantityRemainInStock.NAME,
-      columnName: "quantity_remain_in_stock",
-      type: Integer,
-      minimalValue: Product.QuantityRemainInStock.MINIMAL_VALUE,
-      maximalValue: Product.QuantityRemainInStock.MAXIMAL_VALUE,
-      isNullable: !Product.QuantityRemainInStock.REQUIRED
+      propertyName: User.HashedPassword.NAME,
+      columnName: "hashed_password",
+      type: User.HashedPassword.TYPE,
+      isNullable: !User.HashedPassword.REQUIRED,
+      fixedCharactersCount: 60
     }
   ]
 };
 
 
-export default productPrismaModelDefinition;
+export default userPrismaModelDefinition;

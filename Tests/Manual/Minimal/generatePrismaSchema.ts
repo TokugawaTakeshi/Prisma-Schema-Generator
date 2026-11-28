@@ -12,19 +12,23 @@ import { ConsoleApplicationLogger } from "@yamato-daiwa/es-extensions-nodejs";
 /* ━━━ Imports > ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 
-const OUTPUT_DIRECTORY_ABSOLUTE_PATH: string = Path.join(
-  process.cwd(), "Tests", "Manual", "Minimal", "_Generated"
-);
-
-
 Logger.setImplementation(ConsoleApplicationLogger);
 
 
 PrismaSchemaGenerator.generate({
-  generatorProvider: "prisma-client-js",
-  datasourceProvider: PrismaSchemaGenerator.SupportedDatasourceProviders.MySQL,
-  outputDirectoryAbsolutePath: OUTPUT_DIRECTORY_ABSOLUTE_PATH,
-  modelsDefinitions: [
+  prisma: {
+    API_Type: PrismaSchemaGenerator.Configuration.Prisma.API_Types.obvious,
+    datasource: {
+      provider: PrismaSchemaGenerator.SupportedDatasourceProviders.MySQL
+    },
+    assetsGenerators: [
+      { provider: PrismaSchemaGenerator.StandardAssetsGenerators.prismaClientJS }
+    ]
+  },
+  output: {
+    directoryPathRelativeToCurrentWorkingDirectory: Path.join("Tests", "Manual", "Minimal", "_Generated")
+  },
+  modelsSpecification: [
     productPrismaModelDefinition,
     productCategoryPrismaModelDefinition,
     userPrismaModelDefinition
