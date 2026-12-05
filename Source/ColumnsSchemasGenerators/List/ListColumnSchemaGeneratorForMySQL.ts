@@ -9,7 +9,7 @@ export default class ListColumnSchemaGeneratorForMySQL extends ListColumnSchemaG
       propertyName,
       columnName = propertyName,
       elementType
-    }: PrismaSchemaGenerator.PropertyDefinition.List
+    }: PrismaSchemaGenerator.PropertySpecification.List
   ): string {
     return [
 

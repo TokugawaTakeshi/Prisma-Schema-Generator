@@ -9,25 +9,25 @@ export default class DateAndTimeColumnSchemaGeneratorForPostgreSQL extends DateA
   private static readonly MAXIMAL_PRECISION: number = 6;
 
 
-  public generate(dateAndTimePropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.DateAndTime): string {
-    return super.fromTemplate(dateAndTimePropertyDefinition);
+  public generate(dateAndTimePropertySpecification: PrismaSchemaGenerator.PropertySpecification.DateAndTime): string {
+    return super.fromTemplate(dateAndTimePropertySpecification);
   }
 
 
   protected override getNativeDatabaseTypeAttribute(
-    { withTimezone, precision }: Pick<PrismaSchemaGenerator.PropertyDefinition.DateAndTime, "precision" | "withTimezone">
+    { withTimezone, precision }: Pick<PrismaSchemaGenerator.PropertySpecification.DateAndTime, "precision" | "withTimezone">
   ): string {
 
     if (!isNaturalNumberOrZero(precision)) {
       Logger.throwErrorWithFormattedMessage({
         errorInstance: new InvalidConfigError({
-          mentionToConfig: "PrismaSchemaGenerator.PropertyDefinition.DateAndTime",
+          mentionToConfig: "PrismaSchemaGenerator.PropertySpecification.DateAndTime",
           messageSpecificPart:
               "The `precision` must be the non-negative integer and, in the PostgreSQL case, be within 0 - 6 range. "
         }),
         title: InvalidConfigError.localization.defaultTitle,
         occurrenceLocation:
-            "IntegerColumnSchemaGeneratorForPostgreSQL.getNativeDatabaseTypeAttribute(dateAndTimePropertyDefinition)"
+            "IntegerColumnSchemaGeneratorForPostgreSQL.getNativeDatabaseTypeAttribute(dateAndTimePropertySpecification)"
       });
     }
 
@@ -38,12 +38,12 @@ export default class DateAndTimeColumnSchemaGeneratorForPostgreSQL extends DateA
     ) {
       Logger.throwErrorWithFormattedMessage({
         errorInstance: new InvalidConfigError({
-          mentionToConfig: "PrismaSchemaGenerator.PropertyDefinition.DateAndTime",
+          mentionToConfig: "PrismaSchemaGenerator.PropertySpecification.DateAndTime",
           messageSpecificPart: "The `precision` must be within 0 - 6 range in PostgreSQL case."
         }),
         title: InvalidConfigError.localization.defaultTitle,
         occurrenceLocation:
-            "IntegerColumnSchemaGeneratorForPostgreSQL.getNativeDatabaseTypeAttribute(dateAndTimePropertyDefinition)"
+            "IntegerColumnSchemaGeneratorForPostgreSQL.getNativeDatabaseTypeAttribute(dateAndTimePropertySpecification)"
       });
     }
 

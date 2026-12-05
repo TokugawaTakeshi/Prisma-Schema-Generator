@@ -9,7 +9,7 @@ export default class ListColumnSchemaGeneratorForPostgreSQL extends ListColumnSc
       propertyName,
       columnName = propertyName,
       elementType
-    }: PrismaSchemaGenerator.PropertyDefinition.List
+    }: PrismaSchemaGenerator.PropertySpecification.List
   ): string {
     return [
       propertyName,

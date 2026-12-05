@@ -1,11 +1,21 @@
 import PrismaSchemaGenerator from "../PrismaSchemaGenerator";
 import {
+  Logger,
+  isNumber,
+  isString,
   isNonEmptyString,
-  isNotUndefined
+  isBoolean,
+  isNotUndefined,
+  isArrayOfCertainTypeElements
 } from "@yamato-daiwa/es-extensions";
 
 
-export default abstract class GeneratorPrismaBlockCodeGenerator {
+export default abstract class GeneratorPrismaBlockCodeGenerator<SpecificOptions extends object> {
+
+  protected nonStandardOptionValueRepresenterInPrismaSchema?: (key: string, value: unknown) => string;
+
+  protected specificOptions: SpecificOptions;
+
 
   public static generateCodeLines(
     prismaConfiguration: PrismaSchemaGenerator.Configuration.Prisma
@@ -27,6 +37,56 @@ export default abstract class GeneratorPrismaBlockCodeGenerator {
                   GeneratorPrismaBlockCodeGenerator.generateForObviousAPI(assetsGenerator)
             );
 
+  }
+
+
+  protected constructor(specificOptions: SpecificOptions) {
+    this.specificOptions = specificOptions;
+  }
+
+
+  public generateKeyValueLinesForCustomGenerator(): Array<string> {
+    return Object.entries(this.specificOptions).map(
+      /* eslint-disable-next-line array-callback-return -- This rule does not respect the throwing of error by some function. */
+      ([ key, value ]: Readonly<[ string, unknown ]>): string => {
+
+        if (isString(value)) {
+          return `${ key } = "${ value }"`;
+        }
+
+
+        if (isNumber(value, { mustConsiderNaN_AsNumber: false })) {
+          return `${ key } = ${ value }`;
+        }
+
+
+        if (isBoolean(value)) {
+          return `${ key } = ${ value }`;
+        }
+
+
+        if (isArrayOfCertainTypeElements(value, isString)) {
+          return `  ${ key } = [ ${ value.map((element: string): string => `"${ element }"`).join(", ") }`;
+        }
+
+
+        if (isNotUndefined(this.nonStandardOptionValueRepresenterInPrismaSchema)) {
+          return `  ${ key } = ${ this.nonStandardOptionValueRepresenterInPrismaSchema(key, value) }`;
+        }
+
+
+        Logger.throwErrorWithFormattedMessage({
+          errorType: "ConditionallyRequiredImplementationMissingError",
+          title: "Conditionally Required Implementation Missing",
+          description:
+              `The property with key "${ key }" none of string, number or array of strings. ` +
+              "Implement `nonStandardOptionValueRepresenterInPrismaSchema`, the function-type field with how to " +
+                `represent "${ key }"'s value in schema.prisma file, herewith "${ key } = " part must be omitted.`,
+          occurrenceLocation: "GeneratorPrismaBlockCodeGenerator.generateKeyValueLinesForCustomGenerator()"
+        });
+
+      }
+    );
   }
 
 
@@ -110,15 +170,15 @@ export default abstract class GeneratorPrismaBlockCodeGenerator {
   }
 
   private static generateCodeLinesForPrismaClientJS_ProviderAndCounterintuitiveNativeAPI(
-      {
-        name,
-        provider,
-        output,
-        previewFeatures = [],
-        queryEngineType,
-        binaryTargets = [],
-        moduleFormat
-      }: PrismaSchemaGenerator.Configuration.Prisma.CounterintuitiveNativeAPI.Generator.PrismaClientJS
+    {
+      name,
+      provider,
+      output,
+      previewFeatures = [],
+      engineType,
+      binaryTargets = [],
+      moduleFormat
+    }: PrismaSchemaGenerator.Configuration.Prisma.CounterintuitiveNativeAPI.Generator.PrismaClientJS
   ): Array<string> {
     return [
 
@@ -134,8 +194,8 @@ export default abstract class GeneratorPrismaBlockCodeGenerator {
           [ `  schemas = [ ${ previewFeatures.map((previewFeature: string): string => `"${ previewFeature }"`).join(", ") }` ] :
           [],
 
-      ...isNotUndefined(queryEngineType) ?
-          [ `  engineType = "${ queryEngineType }"` ] :
+      ...isNotUndefined(engineType) ?
+          [ `  engineType = "${ engineType }"` ] :
           [],
 
       ...binaryTargets.length > 0 ?
@@ -166,7 +226,6 @@ export default abstract class GeneratorPrismaBlockCodeGenerator {
         return GeneratorPrismaBlockCodeGenerator.
             generateCodeLinesForPrismaClientProviderAndObviousAPI(assetsGenerator);
 
-
       case PrismaSchemaGenerator.StandardAssetsGenerators.prismaClientJS:
 
         return GeneratorPrismaBlockCodeGenerator.
@@ -175,7 +234,7 @@ export default abstract class GeneratorPrismaBlockCodeGenerator {
 
       default:
 
-        return [];
+        return GeneratorPrismaBlockCodeGenerator.generateCodeLinesForCustomProvider(assetsGenerator);
 
     }
 
@@ -183,6 +242,7 @@ export default abstract class GeneratorPrismaBlockCodeGenerator {
 
   private static generateCodeLinesForPrismaClientProviderAndObviousAPI(
     {
+      name,
       provider,
       assetsDirectoryOutputPathRelativeToPrismaSchemaFile,
       previewFeatures = [],
@@ -233,6 +293,7 @@ export default abstract class GeneratorPrismaBlockCodeGenerator {
 
   private static generateCodeLinesForPrismaClientJS_ProviderAndObviousAPI(
     {
+      name,
       provider,
       assetsDirectoryOutputPathRelativeToPrismaSchemaFile,
       previewFeatures = [],
@@ -275,40 +336,24 @@ export default abstract class GeneratorPrismaBlockCodeGenerator {
     ];
   }
 
-    private static generateCodeLinesForCustomProvider(
 
+  /* ━━━ Custom provider ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  private static generateCodeLinesForCustomProvider(
+    {
+      name,
+      provider,
+      codeGenerator
+    }:
+        PrismaSchemaGenerator.Configuration.Prisma.CounterintuitiveNativeAPI.Generator.Custom
   ): Array<string> {
+
     return [
 
       `generator ${ name ?? "client" } {`,
 
       `  provider = "${ provider }"`,
 
-      `  output = "${ output }"`,
-
-      ...previewFeatures.length > 0 ?
-          [ `  schemas = [ ${ previewFeatures.map((previewFeature: string): string => `"${ previewFeature }"`).join(", ") }` ] :
-          [],
-
-      ...isNonEmptyString(runtime) ?
-          [ `  runtime = "${ runtime }"` ] :
-          [],
-
-      ...isNotUndefined(moduleFormat) ?
-          [ `  moduleFormat = "${ moduleFormat }"` ] :
-          [],
-
-      ...isNotUndefined(generatedFileExtension) ?
-          [ `  generatedFileExtension = "${ generatedFileExtension }"` ] :
-          [],
-
-      ...isNotUndefined(importFileExtension) ?
-          [ `  importFileExtension = "${ importFileExtension }"` ] :
-          [],
-
-      ...isNotUndefined(compilerBuild) ?
-          [ `  importFileExtension = "${ compilerBuild }"` ] :
-          [],
+      ...codeGenerator.generateKeyValueLinesForCustomGenerator(),
 
       "}"
 

@@ -4,7 +4,7 @@ import { insertSubstringIf, isNotUndefined } from "@yamato-daiwa/es-extensions";
 
 export default abstract class JSON_ColumnSchemaGenerator {
 
-  public abstract generate(JSON_PropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.JSON): string;
+  public abstract generate(JSON_PropertySpecification: PrismaSchemaGenerator.PropertySpecification.JSON): string;
 
 
   protected abstract getNativeDatabaseTypeAttribute(): string;
@@ -16,7 +16,7 @@ export default abstract class JSON_ColumnSchemaGenerator {
       columnName = propertyName,
       isNullable,
       defaultValue
-    }: PrismaSchemaGenerator.PropertyDefinition.JSON
+    }: PrismaSchemaGenerator.PropertySpecification.JSON
   ): string {
     return [
 

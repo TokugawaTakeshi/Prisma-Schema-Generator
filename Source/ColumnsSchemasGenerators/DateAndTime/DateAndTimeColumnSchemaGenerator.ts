@@ -4,11 +4,11 @@ import { insertSubstringIf, isNonEmptyString } from "@yamato-daiwa/es-extensions
 
 export default abstract class DateAndTimeColumnSchemaGenerator {
 
-  public abstract generate(dateTimePropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.DateAndTime): string;
+  public abstract generate(dateTimePropertySpecification: PrismaSchemaGenerator.PropertySpecification.DateAndTime): string;
 
 
   protected abstract getNativeDatabaseTypeAttribute(
-    compoundParameter: Pick<PrismaSchemaGenerator.PropertyDefinition.DateAndTime, "precision" | "withTimezone">
+    compoundParameter: Pick<PrismaSchemaGenerator.PropertySpecification.DateAndTime, "precision" | "withTimezone">
   ): string;
 
 
@@ -21,7 +21,7 @@ export default abstract class DateAndTimeColumnSchemaGenerator {
       withTimezone,
       isAutomaticallyUpdatedUpdateAtColumn,
       defaultValue
-    }: PrismaSchemaGenerator.PropertyDefinition.DateAndTime
+    }: PrismaSchemaGenerator.PropertySpecification.DateAndTime
   ): string {
     return [
 

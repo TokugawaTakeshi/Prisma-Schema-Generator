@@ -16,31 +16,31 @@ export default class StringColumnSchemaGeneratorForMySQL extends StringColumnSch
   private static readonly LONG_TEXT_MAXIMAL_LENGTH: number = 4_294_967_295;
 
 
-  public override generate(stringPropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.String): string {
-    return super.fromTemplate(stringPropertyDefinition);
+  public override generate(stringPropertySpecification: PrismaSchemaGenerator.PropertySpecification.String): string {
+    return super.fromTemplate(stringPropertySpecification);
   }
 
 
   protected override getNativeDatabaseTypeAttribute(
-    stringPropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.String
+    stringPropertySpecification: PrismaSchemaGenerator.PropertySpecification.String
   ): string {
 
     if (
-      stringPropertyDefinition.isPrimaryKey === true ||
-      stringPropertyDefinition.mustBeUnique === true
+      stringPropertySpecification.isPrimaryKey === true ||
+      stringPropertySpecification.mustBeUnique === true
     ) {
 
       const maximalCharactersCount: number | undefined =
-          stringPropertyDefinition.maximalCharactersCount ?? stringPropertyDefinition.fixedCharactersCount;
+          stringPropertySpecification.maximalCharactersCount ?? stringPropertySpecification.fixedCharactersCount;
 
       if (isUndefined(maximalCharactersCount)) {
         Logger.throwErrorWithFormattedMessage({
           errorInstance: new InvalidExternalDataError({
-            mentionToExpectedData: `"${ stringPropertyDefinition.propertyName }" String Column Definition`,
+            mentionToExpectedData: `"${ stringPropertySpecification.propertyName }" String Column Definition`,
             customMessage: "If target string is a primary key, either maximal or fixed characters count must be specified."
           }),
           title: InvalidExternalDataError.localization.defaultTitle,
-          occurrenceLocation: "StringColumnSchemaGeneratorForMySQL.getNativeDatabaseTypeAttribute(stringPropertyDefinition)"
+          occurrenceLocation: "StringColumnSchemaGeneratorForMySQL.getNativeDatabaseTypeAttribute(stringPropertySpecification)"
         });
       }
 
@@ -50,34 +50,34 @@ export default class StringColumnSchemaGeneratorForMySQL extends StringColumnSch
     }
 
 
-    if (isNotUndefined(stringPropertyDefinition.maximalCharactersCount)) {
+    if (isNotUndefined(stringPropertySpecification.maximalCharactersCount)) {
 
-      if (stringPropertyDefinition.maximalCharactersCount <= StringColumnSchemaGeneratorForMySQL.TINY_TEXT_MAXIMAL_LENGTH) {
+      if (stringPropertySpecification.maximalCharactersCount <= StringColumnSchemaGeneratorForMySQL.TINY_TEXT_MAXIMAL_LENGTH) {
         return "@db.TinyText";
       }
 
 
-      if (stringPropertyDefinition.maximalCharactersCount <= StringColumnSchemaGeneratorForMySQL.TEXT_MAXIMAL_LENGTH) {
+      if (stringPropertySpecification.maximalCharactersCount <= StringColumnSchemaGeneratorForMySQL.TEXT_MAXIMAL_LENGTH) {
         return "@db.Text";
       }
 
 
-      if (stringPropertyDefinition.maximalCharactersCount <= StringColumnSchemaGeneratorForMySQL.MEDIUM_TEXT_MAXIMAL_LENGTH) {
+      if (stringPropertySpecification.maximalCharactersCount <= StringColumnSchemaGeneratorForMySQL.MEDIUM_TEXT_MAXIMAL_LENGTH) {
         return "@db.MediumText";
       }
 
-      if (stringPropertyDefinition.maximalCharactersCount <= StringColumnSchemaGeneratorForMySQL.LONG_TEXT_MAXIMAL_LENGTH) {
+      if (stringPropertySpecification.maximalCharactersCount <= StringColumnSchemaGeneratorForMySQL.LONG_TEXT_MAXIMAL_LENGTH) {
         return "@db.LongText";
       }
 
 
-      return `@db.VarChar(${ stringPropertyDefinition.maximalCharactersCount })`;
+      return `@db.VarChar(${ stringPropertySpecification.maximalCharactersCount })`;
 
     }
 
 
-    if (isNotUndefined(stringPropertyDefinition.fixedCharactersCount)) {
-      return `@db.Char(${ stringPropertyDefinition.fixedCharactersCount })`;
+    if (isNotUndefined(stringPropertySpecification.fixedCharactersCount)) {
+      return `@db.Char(${ stringPropertySpecification.fixedCharactersCount })`;
     }
 
 

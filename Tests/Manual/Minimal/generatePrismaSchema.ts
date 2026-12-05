@@ -1,14 +1,14 @@
 /* ━━━ < Imports ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 /* ┅┅┅ Data ┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅ */
-import productPrismaModelDefinition from "./PrismaModelsDefinitions/ProductPrismaModelDefinition";
-import productCategoryPrismaModelDefinition from "./PrismaModelsDefinitions/ProductCategoryPrismaModelDefinition";
-import userPrismaModelDefinition from "./PrismaModelsDefinitions/UserPrismaModelDefinition";
+import ProductPrismaModelSpecification from "./PrismaModelsSpecification/ProductPrismaModelSpecification";
+import ProductCategoryPrismaModelSpecification from "./PrismaModelsSpecification/ProductCategoryPrismaModelSpecification";
+import UserPrismaModelSpecification from "./PrismaModelsSpecification/UserPrismaModelSpecification";
 
 /* ┅┅┅ Utils ┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅ */
 import PrismaSchemaGenerator from "../../../Source/PrismaSchemaGenerator";
-import Path from "node:path";
 import { Logger } from "@yamato-daiwa/es-extensions";
 import { ConsoleApplicationLogger } from "@yamato-daiwa/es-extensions-nodejs";
+import DBML_Generator from "./DBML_Generator";
 /* ━━━ Imports > ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 
@@ -16,21 +16,34 @@ Logger.setImplementation(ConsoleApplicationLogger);
 
 
 PrismaSchemaGenerator.generate({
+
   prisma: {
     API_Type: PrismaSchemaGenerator.Configuration.Prisma.API_Types.obvious,
     datasource: {
       provider: PrismaSchemaGenerator.SupportedDatasourceProviders.MySQL
     },
     assetsGenerators: [
-      { provider: PrismaSchemaGenerator.StandardAssetsGenerators.prismaClientJS }
+      { provider: PrismaSchemaGenerator.StandardAssetsGenerators.prismaClientJS },
+      {
+        provider: "prisma-dbml-generator",
+        name: "dbml",
+        codeGenerator:
+          new DBML_Generator({
+            output: "../dbml",
+            outputName: "sample.dbml"
+          })
+      }
     ]
   },
+
   output: {
-    directoryPathRelativeToCurrentWorkingDirectory: Path.join("Tests", "Manual", "Minimal", "_Generated")
+    directoryPathRelativeToCurrentWorkingDirectory: "Tests/Manual/Minimal/_Generated"
   },
+
   modelsSpecification: [
-    productPrismaModelDefinition,
-    productCategoryPrismaModelDefinition,
-    userPrismaModelDefinition
+    ProductPrismaModelSpecification,
+    ProductCategoryPrismaModelSpecification,
+    UserPrismaModelSpecification
   ]
+
 });

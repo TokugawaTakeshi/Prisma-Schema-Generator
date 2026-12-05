@@ -4,14 +4,14 @@ import { insertSubstringIf, isNotUndefined } from "@yamato-daiwa/es-extensions";
 
 export default abstract class FloatColumnSchemaGenerator {
 
-  public abstract generate(floatPropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.Float): string;
+  public abstract generate(floatPropertySpecification: PrismaSchemaGenerator.PropertySpecification.Float): string;
 
 
   protected abstract getNativeDatabaseTypeAttribute(
-    floatPropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.Float
+    floatPropertySpecification: PrismaSchemaGenerator.PropertySpecification.Float
   ): string;
 
-  protected abstract getFieldScalarType(floatPropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.Float): string;
+  protected abstract getFieldScalarType(floatPropertySpecification: PrismaSchemaGenerator.PropertySpecification.Float): string;
 
 
   protected fromTemplate(
@@ -21,8 +21,8 @@ export default abstract class FloatColumnSchemaGenerator {
       isNullable,
       isPrimaryKey,
       defaultValue,
-      ...floatPropertyDefinition
-    }: PrismaSchemaGenerator.PropertyDefinition.Float
+      ...floatPropertySpecification
+    }: PrismaSchemaGenerator.PropertySpecification.Float
   ): string {
     return [
 
@@ -34,7 +34,7 @@ export default abstract class FloatColumnSchemaGenerator {
         isNullable,
         isPrimaryKey,
         defaultValue,
-        ...floatPropertyDefinition
+        ...floatPropertySpecification
       }) + insertSubstringIf("?", isNullable),
 
       this.getNativeDatabaseTypeAttribute({
@@ -43,7 +43,7 @@ export default abstract class FloatColumnSchemaGenerator {
         isNullable,
         isPrimaryKey,
         defaultValue,
-        ...floatPropertyDefinition
+        ...floatPropertySpecification
       }),
 
       ...isPrimaryKey === true ? [ "@id" ] : [],

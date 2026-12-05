@@ -1,17 +1,12 @@
-/* ─── Entities ───────────────────────────────────────────────────────────────────────────────────────────────────── */
 import User from "../BusinessRules/User";
-
-/* ─── Assets ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
 import { IntegerDataTypes } from "fundamental-constants";
-
-/* ─── Framework ──────────────────────────────────────────────────────────────────────────────────────────────────── */
 import type PrismaSchemaGenerator from "../../../../Source";
 
 
-const userPrismaModelDefinition: PrismaSchemaGenerator.ModelSpecification = {
+const UserPrismaModelSpecification: PrismaSchemaGenerator.ModelSpecification = {
   modelName: User.NAME,
   tableName: "users",
-  propertiesDefinitions: [
+  propertiesSpecifications: [
     {
       propertyName: User.EmailAddress.NAME,
       columnName: "email_address",
@@ -45,4 +40,4 @@ const userPrismaModelDefinition: PrismaSchemaGenerator.ModelSpecification = {
 };
 
 
-export default userPrismaModelDefinition;
+export default UserPrismaModelSpecification;

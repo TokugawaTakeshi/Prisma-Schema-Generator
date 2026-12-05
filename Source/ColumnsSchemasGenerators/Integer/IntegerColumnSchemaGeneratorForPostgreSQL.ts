@@ -12,19 +12,19 @@ import { InvalidExternalDataError, isNotUndefined, isUndefined, Logger } from "@
 
 export default class IntegerColumnSchemaGeneratorForPostgreSQL extends IntegerColumnSchemaGenerator {
 
-  public generate(integerPropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.Integer): string {
-    return super.fromTemplate(integerPropertyDefinition);
+  public generate(integerPropertySpecification: PrismaSchemaGenerator.PropertySpecification.Integer): string {
+    return super.fromTemplate(integerPropertySpecification);
   }
 
-  protected override getFieldScalarType(integerPropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.Integer): string {
+  protected override getFieldScalarType(integerPropertySpecification: PrismaSchemaGenerator.PropertySpecification.Integer): string {
 
-    if (typeof integerPropertyDefinition.type === "function" && integerPropertyDefinition.type.name === "Integer") {
-      return isNotUndefined(integerPropertyDefinition.maximalValue) &&
-      integerPropertyDefinition.maximalValue <= MAXIMAL_VALUE_OF_4_BYTES_INTEGER ? "Int" : "BigInt";
+    if (typeof integerPropertySpecification.type === "function" && integerPropertySpecification.type.name === "Integer") {
+      return isNotUndefined(integerPropertySpecification.maximalValue) &&
+      integerPropertySpecification.maximalValue <= MAXIMAL_VALUE_OF_4_BYTES_INTEGER ? "Int" : "BigInt";
     }
 
 
-    return integerPropertyDefinition.type === IntegerDataTypes.eightBytes ? "BigInt" : "Int";
+    return integerPropertySpecification.type === IntegerDataTypes.eightBytes ? "BigInt" : "Int";
 
   }
 
@@ -32,8 +32,8 @@ export default class IntegerColumnSchemaGeneratorForPostgreSQL extends IntegerCo
     {
       type,
       propertyName: columnName,
-      ...integerPropertyDefinition
-    }: PrismaSchemaGenerator.PropertyDefinition.Integer
+      ...integerPropertySpecification
+    }: PrismaSchemaGenerator.PropertySpecification.Integer
   ): string {
 
     switch (type) {
@@ -61,9 +61,9 @@ export default class IntegerColumnSchemaGeneratorForPostgreSQL extends IntegerCo
 
     }
 
-    const minimalValue: number = "minimalValue" in integerPropertyDefinition ? integerPropertyDefinition.minimalValue : 0;
+    const minimalValue: number = "minimalValue" in integerPropertySpecification ? integerPropertySpecification.minimalValue : 0;
 
-    if (!("maximalValue" in integerPropertyDefinition) || isUndefined(integerPropertyDefinition.maximalValue)) {
+    if (!("maximalValue" in integerPropertySpecification) || isUndefined(integerPropertySpecification.maximalValue)) {
       Logger.throwErrorWithFormattedMessage({
         errorInstance: new InvalidExternalDataError({
           mentionToExpectedData: `"${ columnName }" Integer Column Definition`,
@@ -72,12 +72,12 @@ export default class IntegerColumnSchemaGeneratorForPostgreSQL extends IntegerCo
                 "possible the computing of the correct native type."
         }),
         title: InvalidExternalDataError.localization.defaultTitle,
-        occurrenceLocation: "IntegerColumnSchemaGeneratorForPostgreSQL.getNativeDatabaseTypeAttribute(integerPropertyDefinition)"
+        occurrenceLocation: "IntegerColumnSchemaGeneratorForPostgreSQL.getNativeDatabaseTypeAttribute(integerPropertySpecification)"
       });
     }
 
 
-    const maximalValue: number = integerPropertyDefinition.maximalValue;
+    const maximalValue: number = integerPropertySpecification.maximalValue;
 
 
     if (minimalValue >= MINIMAL_VALUE_OF_2_BYTES_INTEGER && maximalValue <= MAXIMAL_VALUE_OF_2_BYTES_INTEGER) {

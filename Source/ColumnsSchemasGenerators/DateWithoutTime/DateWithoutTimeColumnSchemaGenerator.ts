@@ -4,7 +4,7 @@ import { insertSubstringIf, isNonEmptyString } from "@yamato-daiwa/es-extensions
 
 export default abstract class DateWithoutTimeColumnSchemaGenerator {
 
-  public abstract generate(dateWithoutTimePropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.DateWithoutTime): string;
+  public abstract generate(dateWithoutTimePropertySpecification: PrismaSchemaGenerator.PropertySpecification.DateWithoutTime): string;
 
 
   protected abstract getNativeDatabaseTypeAttribute(): string;
@@ -17,7 +17,7 @@ export default abstract class DateWithoutTimeColumnSchemaGenerator {
       isNullable,
       isAutomaticallyUpdatedUpdateAtColumn,
       defaultValue
-    }: PrismaSchemaGenerator.PropertyDefinition.DateWithoutTime
+    }: PrismaSchemaGenerator.PropertySpecification.DateWithoutTime
   ): string {
     return [
 

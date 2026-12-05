@@ -317,14 +317,14 @@ class PrismaSchemaGenerator {
     {
       modelName,
       tableName,
-      propertiesDefinitions,
+      propertiesSpecifications,
       compositeID,
       compoundUniqueConstraint = []
     }: PrismaSchemaGenerator.ModelSpecification
   ): string {
     return [
       `model ${ modelName } {`,
-      ...propertiesDefinitions.map(this.generateColumnSchema.bind(this)),
+      ...propertiesSpecifications.map(this.generateColumnSchema.bind(this)),
       ...isNotUndefined(compositeID) && compositeID.fields.length > 0 ?
           [
             [
@@ -343,7 +343,7 @@ class PrismaSchemaGenerator {
     ].join("\n");
   }
 
-  private generateColumnSchema(propertyDefinition: PrismaSchemaGenerator.PropertyDefinition): string {
+  private generateColumnSchema(propertyDefinition: PrismaSchemaGenerator.PropertySpecification): string {
 
     if (PrismaSchemaGenerator.isStringPropertyDefinition(propertyDefinition)) {
       return this.stringColumnSchemaGenerator.generate(propertyDefinition);
@@ -395,53 +395,53 @@ class PrismaSchemaGenerator {
   }
 
   private static isStringPropertyDefinition(
-    propertyDefinition: PrismaSchemaGenerator.PropertyDefinition
-  ): propertyDefinition is PrismaSchemaGenerator.PropertyDefinition.String {
+    propertyDefinition: PrismaSchemaGenerator.PropertySpecification
+  ): propertyDefinition is PrismaSchemaGenerator.PropertySpecification.String {
     return typeof propertyDefinition.type === "function" && propertyDefinition.type.name === "String";
   }
 
   private static isIntegerPropertyDefinition(
-    propertyDefinition: PrismaSchemaGenerator.PropertyDefinition
-  ): propertyDefinition is PrismaSchemaGenerator.PropertyDefinition.Integer {
+    propertyDefinition: PrismaSchemaGenerator.PropertySpecification
+  ): propertyDefinition is PrismaSchemaGenerator.PropertySpecification.Integer {
     return (typeof propertyDefinition.type === "function" && propertyDefinition.type.name === "Integer") ||
         (isString(propertyDefinition.type) && isElementOfEnumeration(propertyDefinition.type, IntegerDataTypes));
   }
 
   private static isFloatPropertyDefinition(
-    propertyDefinition: PrismaSchemaGenerator.PropertyDefinition
-  ): propertyDefinition is PrismaSchemaGenerator.PropertyDefinition.Float {
+    propertyDefinition: PrismaSchemaGenerator.PropertySpecification
+  ): propertyDefinition is PrismaSchemaGenerator.PropertySpecification.Float {
     return (typeof propertyDefinition.type === "function" && propertyDefinition.type.name === "Float") ||
         (isString(propertyDefinition.type) && isElementOfEnumeration(propertyDefinition.type, FloatingPointDataTypes));
   }
 
   private static isDateWithoutTimePropertyDefinition(
-    propertyDefinition: PrismaSchemaGenerator.PropertyDefinition
-  ): propertyDefinition is PrismaSchemaGenerator.PropertyDefinition.DateWithoutTime {
-    return propertyDefinition.type === PrismaSchemaGenerator.PropertyDefinition.DateWithoutTime.TYPE;
+    propertyDefinition: PrismaSchemaGenerator.PropertySpecification
+  ): propertyDefinition is PrismaSchemaGenerator.PropertySpecification.DateWithoutTime {
+    return propertyDefinition.type === PrismaSchemaGenerator.PropertySpecification.DateWithoutTime.TYPE;
   }
 
   private static isDateAndTimePropertyDefinition(
-    propertyDefinition: PrismaSchemaGenerator.PropertyDefinition
-  ): propertyDefinition is PrismaSchemaGenerator.PropertyDefinition.DateAndTime {
-    return propertyDefinition.type === PrismaSchemaGenerator.PropertyDefinition.DateAndTime.TYPE;
+    propertyDefinition: PrismaSchemaGenerator.PropertySpecification
+  ): propertyDefinition is PrismaSchemaGenerator.PropertySpecification.DateAndTime {
+    return propertyDefinition.type === PrismaSchemaGenerator.PropertySpecification.DateAndTime.TYPE;
   }
 
   private static isRelationReferenceToArrayOfOtherModelsPropertyDefinition(
-    propertyDefinition: PrismaSchemaGenerator.PropertyDefinition
-  ): propertyDefinition is PrismaSchemaGenerator.PropertyDefinition.List {
-    return propertyDefinition.type === PrismaSchemaGenerator.PropertyDefinition.List.TYPE;
+    propertyDefinition: PrismaSchemaGenerator.PropertySpecification
+  ): propertyDefinition is PrismaSchemaGenerator.PropertySpecification.List {
+    return propertyDefinition.type === PrismaSchemaGenerator.PropertySpecification.List.TYPE;
   }
 
   private static isAnotherModelPropertyDefinition(
-    propertyDefinition: PrismaSchemaGenerator.PropertyDefinition
-  ): propertyDefinition is PrismaSchemaGenerator.PropertyDefinition.AnotherModel {
-    return propertyDefinition.type === PrismaSchemaGenerator.PropertyDefinition.AnotherModel.TYPE;
+    propertyDefinition: PrismaSchemaGenerator.PropertySpecification
+  ): propertyDefinition is PrismaSchemaGenerator.PropertySpecification.AnotherModel {
+    return propertyDefinition.type === PrismaSchemaGenerator.PropertySpecification.AnotherModel.TYPE;
   }
 
   private static isJSON_ModelPropertyDefinition(
-    propertyDefinition: PrismaSchemaGenerator.PropertyDefinition
-  ): propertyDefinition is PrismaSchemaGenerator.PropertyDefinition.JSON {
-    return propertyDefinition.type === PrismaSchemaGenerator.PropertyDefinition.JSON.TYPE;
+    propertyDefinition: PrismaSchemaGenerator.PropertySpecification
+  ): propertyDefinition is PrismaSchemaGenerator.PropertySpecification.JSON {
+    return propertyDefinition.type === PrismaSchemaGenerator.PropertySpecification.JSON.TYPE;
   }
 
 }
@@ -546,9 +546,9 @@ namespace PrismaSchemaGenerator {
           export type Custom =
 
               Readonly<{
-                name: string;
+                name?: string;
                 provider: Exclude<string, StandardAssetsGenerators>;
-                codeGenerator: GeneratorPrismaBlockCodeGenerator;
+                codeGenerator: GeneratorPrismaBlockCodeGenerator<object>;
               }>;
 
         }
@@ -597,6 +597,7 @@ namespace PrismaSchemaGenerator {
           export type PrismaClient =
 
               Readonly<{
+                name?: string;
                 provider: StandardAssetsGenerators.prismaClient;
                 assetsDirectoryOutputPathRelativeToPrismaSchemaFile: string;
                 previewFeatures?: ReadonlyArray<string>;
@@ -619,6 +620,7 @@ namespace PrismaSchemaGenerator {
           export type PrismaClientJS =
 
               Readonly<{
+                name?: string;
                 provider: StandardAssetsGenerators.prismaClientJS;
                 assetsDirectoryOutputPathRelativeToPrismaSchemaFile?: string;
                 previewFeatures?: ReadonlyArray<string>;
@@ -632,7 +634,7 @@ namespace PrismaSchemaGenerator {
               Readonly<{
                 name: string;
                 provider: Exclude<string, StandardAssetsGenerators>;
-                codeGenerator: GeneratorPrismaBlockCodeGenerator;
+                codeGenerator: GeneratorPrismaBlockCodeGenerator<object>;
               }>;
 
         }
@@ -703,7 +705,7 @@ namespace PrismaSchemaGenerator {
   export type ModelSpecification = Readonly<{
     modelName: string;
     tableName?: string;
-    propertiesDefinitions: ReadonlyArray<PropertyDefinition>;
+    propertiesSpecifications: ReadonlyArray<PropertySpecification>;
     compositeID?: CompositeID;
     compoundUniqueConstraint?: ReadonlyArray<string>;
   }>;
@@ -722,18 +724,18 @@ namespace PrismaSchemaGenerator {
   }
 
 
-  /* ━━━ Property Definition ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-  export type PropertyDefinition =
-      PropertyDefinition.String |
-      PropertyDefinition.Integer |
-      PropertyDefinition.Float |
-      PropertyDefinition.DateWithoutTime |
-      PropertyDefinition.DateAndTime |
-      PropertyDefinition.List |
-      PropertyDefinition.AnotherModel |
-      PropertyDefinition.JSON;
+  /* ━━━ Property Specification ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  export type PropertySpecification =
+      PropertySpecification.String |
+      PropertySpecification.Integer |
+      PropertySpecification.Float |
+      PropertySpecification.DateWithoutTime |
+      PropertySpecification.DateAndTime |
+      PropertySpecification.List |
+      PropertySpecification.AnotherModel |
+      PropertySpecification.JSON;
 
-  export namespace PropertyDefinition {
+  export namespace PropertySpecification {
 
     export type CommonPart = Readonly<{
       propertyName: string;

@@ -4,8 +4,8 @@ import type PrismaSchemaGenerator from "../../PrismaSchemaGenerator";
 
 export default class DateWithoutTimeColumnSchemaGeneratorForPostgreSQL extends DateWithoutTimeColumnSchemaGenerator {
 
-  public generate(dateWithoutTimePropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.DateWithoutTime): string {
-    return super.fromTemplate(dateWithoutTimePropertyDefinition);
+  public generate(dateWithoutTimePropertySpecification: PrismaSchemaGenerator.PropertySpecification.DateWithoutTime): string {
+    return super.fromTemplate(dateWithoutTimePropertySpecification);
   }
 
 
