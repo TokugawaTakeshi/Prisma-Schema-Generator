@@ -11,7 +11,7 @@ export default abstract class AnotherModelSchemaGenerator {
       targetModelName,
       isNullable,
       relation
-    }: PrismaSchemaGenerator.PropertyDefinition.AnotherModel
+    }: PrismaSchemaGenerator.PropertySpecification.AnotherModel
   ): string {
     return [
 

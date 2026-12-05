@@ -1,8 +1,6 @@
-/* ─── Entities ───────────────────────────────────────────────────────────────────────────────────────────────────── */
 import Product from "../BusinessRules/Product";
 import ProductCategory from "../BusinessRules/ProductCategory";
 
-/* ─── Framework ──────────────────────────────────────────────────────────────────────────────────────────────────── */
 import PrismaSchemaGenerator from "../../../../Source";
 import { Integer } from "fundamental-constants";
 
@@ -10,10 +8,10 @@ import { Integer } from "fundamental-constants";
 const PRODUCT_CATEGORY_EXTERNAL_KEY_NAME: string = `${ Product.Category.NAME }ID`;
 
 
-const productPrismaModelDefinition: PrismaSchemaGenerator.ModelDefinition = {
+const ProductPrismaModelSpecification: PrismaSchemaGenerator.ModelSpecification = {
   modelName: Product.NAME,
   tableName: "products",
-  propertiesDefinitions: [
+  propertiesSpecifications: [
     {
       propertyName: Product.ID.NAME,
       columnName: "id",
@@ -38,7 +36,7 @@ const productPrismaModelDefinition: PrismaSchemaGenerator.ModelDefinition = {
     },
     {
       propertyName: Product.Category.NAME,
-      type: PrismaSchemaGenerator.PropertyDefinition.AnotherModel.TYPE,
+      type: PrismaSchemaGenerator.PropertySpecification.AnotherModel.TYPE,
       targetModelName: ProductCategory.NAME,
       isNullable: !Product.Category.REQUIRED,
       relation: {
@@ -75,4 +73,4 @@ const productPrismaModelDefinition: PrismaSchemaGenerator.ModelDefinition = {
 };
 
 
-export default productPrismaModelDefinition;
+export default ProductPrismaModelSpecification;

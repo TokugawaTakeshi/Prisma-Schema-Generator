@@ -10,27 +10,27 @@ import {
 
 export default class StringColumnSchemaGeneratorForPostgreSQL extends StringColumnSchemaGenerator {
 
-  public override generate(stringPropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.String): string {
-    return super.fromTemplate(stringPropertyDefinition);
+  public override generate(stringPropertySpecification: PrismaSchemaGenerator.PropertySpecification.String): string {
+    return super.fromTemplate(stringPropertySpecification);
   }
 
   protected override getNativeDatabaseTypeAttribute(
-    stringPropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.String
+    stringPropertySpecification: PrismaSchemaGenerator.PropertySpecification.String
   ): string {
 
-    if (stringPropertyDefinition.isPrimaryKey === true) {
+    if (stringPropertySpecification.isPrimaryKey === true) {
 
       const maximalCharactersCount: number | undefined =
-          stringPropertyDefinition.maximalCharactersCount ?? stringPropertyDefinition.fixedCharactersCount;
+          stringPropertySpecification.maximalCharactersCount ?? stringPropertySpecification.fixedCharactersCount;
 
       if (isUndefined(maximalCharactersCount)) {
         Logger.throwErrorWithFormattedMessage({
           errorInstance: new InvalidExternalDataError({
-            mentionToExpectedData: `"${ stringPropertyDefinition.propertyName }" String Column Definition`,
+            mentionToExpectedData: `"${ stringPropertySpecification.propertyName }" String Column Definition`,
             customMessage: "If target string is a primary key, either maximal or fixed characters count must be specified."
           }),
           title: InvalidExternalDataError.localization.defaultTitle,
-          occurrenceLocation: "StringColumnSchemaGeneratorForPostgreSQL.getNativeDatabaseTypeAttribute(stringPropertyDefinition)"
+          occurrenceLocation: "StringColumnSchemaGeneratorForPostgreSQL.getNativeDatabaseTypeAttribute(stringPropertySpecification)"
         });
       }
 
@@ -40,13 +40,13 @@ export default class StringColumnSchemaGeneratorForPostgreSQL extends StringColu
     }
 
 
-    if (isNotUndefined(stringPropertyDefinition.maximalCharactersCount)) {
-      return `@db.VarChar(${ stringPropertyDefinition.maximalCharactersCount })`;
+    if (isNotUndefined(stringPropertySpecification.maximalCharactersCount)) {
+      return `@db.VarChar(${ stringPropertySpecification.maximalCharactersCount })`;
     }
 
 
-    if (isNotUndefined(stringPropertyDefinition.fixedCharactersCount)) {
-      return `@db.Char(${ stringPropertyDefinition.fixedCharactersCount })`;
+    if (isNotUndefined(stringPropertySpecification.fixedCharactersCount)) {
+      return `@db.Char(${ stringPropertySpecification.fixedCharactersCount })`;
     }
 
 

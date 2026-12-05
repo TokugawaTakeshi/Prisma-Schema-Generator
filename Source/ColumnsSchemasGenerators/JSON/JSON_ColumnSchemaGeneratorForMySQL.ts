@@ -4,8 +4,8 @@ import type PrismaSchemaGenerator from "../../PrismaSchemaGenerator";
 
 export default class JSON_ColumnSchemaGeneratorForMySQL extends JSON_ColumnSchemaGenerator {
 
-  public generate(JSON_PropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.JSON): string {
-    return super.fromTemplate(JSON_PropertyDefinition);
+  public generate(JSON_PropertySpecification: PrismaSchemaGenerator.PropertySpecification.JSON): string {
+    return super.fromTemplate(JSON_PropertySpecification);
   }
 
   protected override getNativeDatabaseTypeAttribute(): string {

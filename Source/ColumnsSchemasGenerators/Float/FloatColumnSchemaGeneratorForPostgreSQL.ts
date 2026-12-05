@@ -9,8 +9,8 @@ export default class FloatColumnSchemaGeneratorForPostgreSQL extends FloatColumn
   private static readonly MAXIMAL_VALUE_OF_REAL: number = 1e+37;
 
 
-  public generate(floatPropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.Float): string {
-    return super.fromTemplate(floatPropertyDefinition);
+  public generate(floatPropertySpecification: PrismaSchemaGenerator.PropertySpecification.Float): string {
+    return super.fromTemplate(floatPropertySpecification);
   }
 
   protected override getFieldScalarType(): string {
@@ -21,8 +21,8 @@ export default class FloatColumnSchemaGeneratorForPostgreSQL extends FloatColumn
     {
       type,
       propertyName: columnName,
-      ...floatPropertyDefinition
-    }: PrismaSchemaGenerator.PropertyDefinition.Float
+      ...floatPropertySpecification
+    }: PrismaSchemaGenerator.PropertySpecification.Float
   ): string {
 
     if (type === FloatingPointDataTypes.fourBytes) {
@@ -40,7 +40,7 @@ export default class FloatColumnSchemaGeneratorForPostgreSQL extends FloatColumn
     }
 
 
-    if (!("maximalValue" in floatPropertyDefinition) || isUndefined(floatPropertyDefinition.maximalValue)) {
+    if (!("maximalValue" in floatPropertySpecification) || isUndefined(floatPropertySpecification.maximalValue)) {
       Logger.throwErrorWithFormattedMessage({
         errorInstance: new InvalidExternalDataError({
           mentionToExpectedData: `"${ columnName }" Float Column Definition`,
@@ -49,12 +49,12 @@ export default class FloatColumnSchemaGeneratorForPostgreSQL extends FloatColumn
                 "possible the computing of the correct native type."
         }),
         title: InvalidExternalDataError.localization.defaultTitle,
-        occurrenceLocation: "FloatColumnSchemaGeneratorForPostgreSQL.getNativeDatabaseTypeAttribute(floatPropertyDefinition)"
+        occurrenceLocation: "FloatColumnSchemaGeneratorForPostgreSQL.getNativeDatabaseTypeAttribute(floatPropertySpecification)"
       });
     }
 
 
-    const maximalValue: number = floatPropertyDefinition.maximalValue;
+    const maximalValue: number = floatPropertySpecification.maximalValue;
 
     if (maximalValue <= FloatColumnSchemaGeneratorForPostgreSQL.MAXIMAL_VALUE_OF_REAL) {
       return "@db.Real";

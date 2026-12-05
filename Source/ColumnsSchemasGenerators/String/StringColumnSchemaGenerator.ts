@@ -4,11 +4,11 @@ import { insertSubstringIf, isNotUndefined } from "@yamato-daiwa/es-extensions";
 
 export default abstract class StringColumnSchemaGenerator {
 
-  public abstract generate(stringPropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.String): string;
+  public abstract generate(stringPropertySpecification: PrismaSchemaGenerator.PropertySpecification.String): string;
 
 
   protected abstract getNativeDatabaseTypeAttribute(
-    stringPropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.String
+    stringPropertySpecification: PrismaSchemaGenerator.PropertySpecification.String
   ): string;
 
 
@@ -20,8 +20,8 @@ export default abstract class StringColumnSchemaGenerator {
       isPrimaryKey,
       mustBeUnique,
       defaultValue,
-      ...stringPropertyDefinition
-    }: PrismaSchemaGenerator.PropertyDefinition.String
+      ...stringPropertySpecification
+    }: PrismaSchemaGenerator.PropertySpecification.String
   ): string {
     return [
 
@@ -38,7 +38,7 @@ export default abstract class StringColumnSchemaGenerator {
         isPrimaryKey,
         mustBeUnique,
         defaultValue,
-        ...stringPropertyDefinition
+        ...stringPropertySpecification
       }),
 
       ...propertyName === columnName ? [] : [ `@map("${ columnName }")` ],

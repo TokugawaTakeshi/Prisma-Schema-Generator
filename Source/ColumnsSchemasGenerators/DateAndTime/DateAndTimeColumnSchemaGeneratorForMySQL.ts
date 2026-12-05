@@ -9,25 +9,25 @@ export default class DateAndTimeColumnSchemaGeneratorForMySQL extends DateAndTim
   private static readonly MAXIMAL_PRECISION: number = 6;
 
 
-  public generate(dateAndTimePropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.DateAndTime): string {
-    return super.fromTemplate(dateAndTimePropertyDefinition);
+  public generate(dateAndTimePropertySpecification: PrismaSchemaGenerator.PropertySpecification.DateAndTime): string {
+    return super.fromTemplate(dateAndTimePropertySpecification);
   }
 
 
   protected override getNativeDatabaseTypeAttribute(
-    { withTimezone, precision }: Pick<PrismaSchemaGenerator.PropertyDefinition.DateAndTime, "precision" | "withTimezone">
+    { withTimezone, precision }: Pick<PrismaSchemaGenerator.PropertySpecification.DateAndTime, "precision" | "withTimezone">
   ): string {
 
     if (!isNaturalNumberOrZero(precision)) {
       Logger.throwErrorWithFormattedMessage({
         errorInstance: new InvalidConfigError({
-          mentionToConfig: "PrismaSchemaGenerator.PropertyDefinition.DateAndTime",
+          mentionToConfig: "PrismaSchemaGenerator.PropertySpecification.DateAndTime",
           messageSpecificPart:
               "The `precision` must be the non-negative integer and, in the MySQL case, be within 0 - 6 range. "
         }),
         title: InvalidConfigError.localization.defaultTitle,
         occurrenceLocation:
-            "DateAndTimeColumnSchemaGeneratorForMySQL.getNativeDatabaseTypeAttribute(dateAndTimePropertyDefinition)"
+            "DateAndTimeColumnSchemaGeneratorForMySQL.getNativeDatabaseTypeAttribute(dateAndTimePropertySpecification)"
       });
     }
 
@@ -38,12 +38,12 @@ export default class DateAndTimeColumnSchemaGeneratorForMySQL extends DateAndTim
     ) {
       Logger.throwErrorWithFormattedMessage({
         errorInstance: new InvalidConfigError({
-          mentionToConfig: "PrismaSchemaGenerator.PropertyDefinition.DateAndTime",
+          mentionToConfig: "PrismaSchemaGenerator.PropertySpecification.DateAndTime",
           messageSpecificPart: "The `precision` must be within 0 - 6 range in MySQL case."
         }),
         title: InvalidConfigError.localization.defaultTitle,
         occurrenceLocation:
-            "DateAndTimeColumnSchemaGeneratorForMySQL.getNativeDatabaseTypeAttribute(dateAndTimePropertyDefinition)"
+            "DateAndTimeColumnSchemaGeneratorForMySQL.getNativeDatabaseTypeAttribute(dateAndTimePropertySpecification)"
       });
     }
 

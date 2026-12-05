@@ -4,14 +4,14 @@ import { insertSubstringIf, isNotUndefined } from "@yamato-daiwa/es-extensions";
 
 export default abstract class IntegerColumnSchemaGenerator {
 
-  public abstract generate(integerPropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.Integer): string;
+  public abstract generate(integerPropertySpecification: PrismaSchemaGenerator.PropertySpecification.Integer): string;
 
 
   protected abstract getNativeDatabaseTypeAttribute(
-    integerPropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.Integer
+    integerPropertySpecification: PrismaSchemaGenerator.PropertySpecification.Integer
   ): string;
 
-  protected abstract getFieldScalarType(integerPropertyDefinition: PrismaSchemaGenerator.PropertyDefinition.Integer): string;
+  protected abstract getFieldScalarType(integerPropertySpecification: PrismaSchemaGenerator.PropertySpecification.Integer): string;
 
 
   protected fromTemplate(
@@ -21,8 +21,8 @@ export default abstract class IntegerColumnSchemaGenerator {
       isNullable,
       isPrimaryKey,
       defaultValue,
-      ...integerPropertyDefinition
-    }: PrismaSchemaGenerator.PropertyDefinition.Integer
+      ...integerPropertySpecification
+    }: PrismaSchemaGenerator.PropertySpecification.Integer
   ): string {
     return [
 
@@ -34,7 +34,7 @@ export default abstract class IntegerColumnSchemaGenerator {
         isNullable,
         isPrimaryKey,
         defaultValue,
-        ...integerPropertyDefinition
+        ...integerPropertySpecification
       }) + insertSubstringIf("?", isNullable),
 
       this.getNativeDatabaseTypeAttribute({
@@ -43,7 +43,7 @@ export default abstract class IntegerColumnSchemaGenerator {
         isNullable,
         isPrimaryKey,
         defaultValue,
-        ...integerPropertyDefinition
+        ...integerPropertySpecification
       }),
 
       ...isPrimaryKey === true ? [ "@id" ] : [],
